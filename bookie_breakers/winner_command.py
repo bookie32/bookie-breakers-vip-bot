@@ -33,6 +33,7 @@ def build_create_winner_command(settings: Settings) -> app_commands.Command:
         betting_slip="betting-slip",
     )
     @app_commands.describe(
+        winner="VIP server member who won.",
         admin_name="Optional authorized admin to mention at the top.",
         announcement="Optional announcement text.",
         amount_won="Optional amount won.",
@@ -42,6 +43,7 @@ def build_create_winner_command(settings: Settings) -> app_commands.Command:
     )
     async def create_winner(
         interaction: discord.Interaction,
+        winner: discord.Member,
         admin_name: discord.User | None = None,
         announcement: str | None = None,
         amount_won: str | None = None,
@@ -77,6 +79,7 @@ def build_create_winner_command(settings: Settings) -> app_commands.Command:
         try:
             validated_vip_link = _validated_vip_link(vip_link)
             layout = _build_winner_layout(
+                winner=winner,
                 admin_mention=displayed_admin.mention,
                 announcement=announcement,
                 amount_won=amount_won,
@@ -157,6 +160,7 @@ def build_create_winner_command(settings: Settings) -> app_commands.Command:
 
 def _build_winner_layout(
     *,
+    winner: discord.Member,
     admin_mention: str,
     announcement: str | None,
     amount_won: str | None,
@@ -190,7 +194,19 @@ def _build_winner_layout(
             "The supplied announcement details are too long for a Discord embed."
         )
 
+    winner_display_name = discord.utils.escape_mentions(
+        discord.utils.escape_markdown(winner.display_name)
+    )
+    winner_username = discord.utils.escape_mentions(
+        discord.utils.escape_markdown(winner.name)
+    )
     container_items: list[discord.ui.Item] = [
+        discord.ui.Section(
+            discord.ui.TextDisplay(
+                f"🏆 **Winner:** {winner_display_name}\n@{winner_username}"
+            ),
+            accessory=discord.ui.Thumbnail(media=winner.display_avatar.url),
+        ),
         discord.ui.TextDisplay(admin_mention),
     ]
     if announcement_text:
