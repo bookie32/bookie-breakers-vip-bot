@@ -3,6 +3,7 @@
 import discord
 from discord import app_commands
 import sys
+import traceback
 
 from .logging_config import configure_logging, get_logger
 from .panels import PanelManager
@@ -194,11 +195,22 @@ def main() -> int:
         )
         return 1
     except (discord.DiscordException, OSError) as exc:
+        is_http_error = isinstance(exc, discord.HTTPException)
         logger.error(
             "bot_stopped_after_runtime_error",
             extra={
                 "event": "bot_stopped_after_runtime_error",
                 "error_type": type(exc).__name__,
+                "http_status": exc.status if is_http_error else None,
+                "discord_error_code": exc.code if is_http_error else None,
+                "traceback": [
+                    {
+                        "file": frame.filename,
+                        "line": frame.lineno,
+                        "function": frame.name,
+                    }
+                    for frame in traceback.extract_tb(exc.__traceback__)
+                ],
             },
         )
         return 1

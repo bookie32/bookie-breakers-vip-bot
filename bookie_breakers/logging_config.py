@@ -16,14 +16,17 @@ _SAFE_FIELDS = {
     "command_status",
     "connected_guild_count",
     "configured_servers",
+    "discord_error_code",
     "error_type",
     "event",
     "event_method",
     "guild_id",
     "guild_name",
+    "http_status",
     "panel",
     "reason",
     "server",
+    "traceback",
 }
 
 
